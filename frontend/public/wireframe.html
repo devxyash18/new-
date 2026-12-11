@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sahaj Bank · Transfer wireframe</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; padding: 24px 12px; color: #222; background: #eee; font: 16px/1.45 system-ui, sans-serif }
+    main { max-width: 360px; margin: auto; border: 2px solid #555; padding: 19px; background: white }
+    header { border-bottom: 1px solid #888; padding-bottom: 12px; display: flex; justify-content: space-between; gap: 8px }
+    small { font-size: 13px }
+    h1 { margin: 18px 0 12px; font-size: 22px }
+    h1:focus { outline: none }
+    h2 { font-size: 16px; margin-top: 22px }
+    p { margin: 8px 0 }
+    .box { border: 1px dashed #777; padding: 14px; margin: 14px 0 }
+    .box strong { display: block; font-size: 25px }
+    label { display: block; margin: 12px 0 5px; font-weight: 600 }
+    input, select, button { font: inherit; width: 100%; min-height: 44px; padding: 8px; color: #222; border: 1px solid #555; background: #fff }
+    button { cursor: pointer; margin-top: 12px; font-weight: 600 }
+    button.primary { background: #333; color: #fff }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #111; outline-offset: 2px }
+    li { margin: 5px 0 }
+  </style>
+</head>
+<body>
+  <main>
+    <header><strong>Sahaj Bank</strong><small>Transfer wireframe</small></header>
+    <section id="home">
+      <h1 tabindex="-1">Hello, Asha</h1>
+      <div class="box">Available balance<strong data-balance>₹48,650.00</strong><small>Savings account •••• 4821</small></div>
+      <button class="primary" id="start">Send money</button>
+      <h2>Recent activity</h2><ul id="history"><li>Fresh Basket · −₹850.00</li></ul>
+    </section>
+    <section id="details" hidden>
+      <h1 tabindex="-1">Send money</h1>
+      <form id="transfer">
+        <label for="person">Send to</label><select id="person"><option>Ravi Kumar</option><option>Meera Shah</option></select>
+        <label for="amount">Amount in rupees</label><input type="number" inputmode="decimal" id="amount" step=".01" min="1" max="48650" required>
+        <p><small>Available balance <span data-balance>₹48,650.00</span></small></p>
+        <button class="primary">Review details</button><button type="button" data-go="home">Cancel</button>
+      </form>
+    </section>
+    <section id="review" hidden>
+      <h1 tabindex="-1">Review and confirm</h1>
+      <div class="box">You are paying<strong data-amount></strong><p>To <b data-person></b></p><small>From savings account •••• 4821</small></div>
+      <p><small>The working app asks for a practice PIN here.</small></p>
+      <button class="primary" id="confirm">Confirm sample payment</button><button data-go="details">Edit details</button>
+    </section>
+    <section id="receipt" hidden>
+      <h1 tabindex="-1">Payment complete</h1>
+      <div class="box">Amount sent<strong data-amount></strong><p>To <b data-person></b></p></div>
+      <p>Available balance <b data-balance></b></p>
+      <button class="primary" data-go="home">Done</button>
+    </section>
+  </main>
+  <script>
+    let balance = 4865000
+    let payment
+    const money = paise => new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'}).format(paise / 100)
+    function write(selector, text) { document.querySelectorAll(selector).forEach(node => node.textContent = text) }
+    function go(id) {
+      document.querySelectorAll('main section').forEach(section => section.hidden = section.id !== id)
+      document.getElementById(id).querySelector('h1').focus()
+    }
+    document.querySelectorAll('[data-go]').forEach(button => button.onclick = () => go(button.dataset.go))
+    document.getElementById('start').onclick = () => {
+      document.getElementById('transfer').reset()
+      document.getElementById('amount').max = String(balance / 100)
+      go('details')
+    }
+    document.getElementById('transfer').onsubmit = event => {
+      event.preventDefault()
+      payment = {person: document.getElementById('person').value, amount: Math.round(Number(document.getElementById('amount').value) * 100)}
+      write('[data-amount]', money(payment.amount))
+      write('[data-person]', payment.person)
+      go('review')
+    }
+    document.getElementById('confirm').onclick = () => {
+      if (!payment) return
+      balance -= payment.amount
+      write('[data-balance]', money(balance))
+      const row = document.createElement('li')
+      row.textContent = payment.person + ' · −' + money(payment.amount)
+      document.getElementById('history').prepend(row)
+      payment = null
+      go('receipt')
+    }
+  </script>
+</body>
+</html>
